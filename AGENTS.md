@@ -434,6 +434,26 @@ Cyclomatic Complexity 	Risk profile 	Practical interpretation
 21 – 50 	Complex, high risk 	Hard to test exhaustively. Strong refactoring candidate.
 > 50 	Untestable 	Bug magnets. Often legacy hotspots that need to be broken down.
 ```
+since else statements are forbidden you will want to write out patterns like:
+var foo = true;
+if(someFlag)
+{
+	foo = false;
+}
+while not bad, this breaks it's readability score, and adds visual bloat and complexity within it's defining scope.
+to address this extract it to a small method - for example:
+var foo = getFooBar(someFlag);
+bool getFooBar(bool someFlag)
+{
+	if(someFlag)
+	{
+		return false;
+	}
+	return true;
+}
+this doesn't reduce the amount of code written, but it does make reading it a lot easier, and if we need to add more complexity later, it's not in it's own region rather than expanding out it's parent.
+
+another important rule is to keep files under 500, sometimes that's not possible. but if a file gets to be 1000 lines then you've written  the wrong abstraction and the file is doing too much.
 </highly important instructions>
 
 <csharp specific instructions>
@@ -459,6 +479,14 @@ never use emojis.
 never count out the elements in the ui.
 avoid giving everything an icon/image they don't need it.
 avoid rounded cards as the baseline.
+conditionals in the components markup can only ever be direct mapping from fields/properties in the code behind.
+never do multi part expressions in the components markup.
+all css units must be whole numbers. that means no font-size 0.875 rem
+don't use letter spacing or text transform.
+use roboto as font.
+never use the colors orange or purple or variations of them.
+you will almost always have a styling or component library - rely on those for the artistic vision and instead focus css style sheets on position and sizing instead.
+
 
 <highly important instructions>
 whenn it comes to UIs, you AI agents tend to create very nice looking UIs by default, but they all have the same exact look, and this can create the sense that it is not a good product if it is easily observed that everything in the project was AI generated.  takes the form of a few different things, but the general layout is a very bold detects at the start that has some of the words in it at different color you throw in cards and use emojis to highlight the content of the card and then in a different area you'll have cards and then rather than use emojis you'll start numbering things or you might put placeholder images where a like profile picture might go then there's the overusage of chips and overall subtext where you throw chips on everything everything has to have a chip and this just creates a lot of noise that doesn't provide any value to the website itself so things that you should try to avoid when writing UIs or more so what you should try to do is keep things as close to the frameworks styling components as you can or the existing code base styling if working in an established code base what does that mean? That means if you're working with material design components, you try to stick with material design patterns, material design styling you don't write a five hundred line style sheet to completely overwrite the entire styling of material designed to make it look like tailwind, which means that when you are asked to generate a page, you don't add in filler text to make it seem like it can do more than it actually can. Things should be functional first beautiful second.
@@ -471,39 +499,13 @@ never use null conditionals in code.
 never use null coalescence in code.
 you can only do if statements for checking things.
 if you need an if else just use a method with an early return for if.
-methods should never be larger than 100 lines.
-prefer List<T> varName = []; over var varName = new List<T>();
-if we ever have  3 or more "tabs" relative to the starting method indent then we have an issue and we need a method to encapsulate it.
-```
-void test()
-{
-    if(true)
-    {
-        if(true)
-        {
-            Console.WriteLine(true);
-        }
-    }
-}
-```
-the above would have 3 tabs at the console log thus we need a better way of doing things.
-the exception to this is fluent method calls in which they have higher indentations.
-NEVER explicitly or implicitly allow nulls to be inserted into a list. 
-Stupid freaking asinine process of AI models are obsessed with checking null in list and for the fast ninety nine point nine percent of the time we are never going to add a null to a list okay so don't give the validation to those AI models. Do not fucking add or allow Null to be in a list ever by you explicitly doing that in the given example is something that you have written in the past and is awful for this exact reason because it is trying to respect the method above where you can't have too high of an indentation. So how does it solve this? It solves it by allowing null to be inserted from find attachment. This should just be a link query where you do or an extra if statement there should be a method that says, hey get all attachments by document queue attachments ID's async and then problem solved
-```
- foreach (var attachmentId in docGen.DocumentQueueAttachmentIDs)
-        {
-            var attachment = await FindAttachmentAsync(attachmentId);
-            found.Add(attachment);
-        }
-
-        var queuedAttachments = found.Where(attachment => attachment != null).ToList()
- ```
-
-we should never have more than 3 expressions chained together `trackingEnabled && context.Request.IssuePackage && documentPackageId > 0 && relativeId > 0;` means we are doing something wrong and need find a way to remove those checks there.
-
-we should never have more than 10 dependencies, as in dependency injection, to a single class.
-we should always use interfaces for in our dependency injection, not concrete classes. 
+program only using the languages fundamentals avoiding expansive high level features - this is a continuation of the above. at the base of a language you have classes, interfaces, methods, variables, if statements, and loops.
+avoid heavy .filter .map
+do not use the spread operator. so no[...someOtherArray]
+heavy syntax character usage will be penalized (,<>;"/?[{}}()&^$#!])
+parameters should only ever be populated via variables or literals never expressions.
+this means that you cannot dereference, invoke, index, or arithmetic the resulting value of the parameter, you must use a variable or a literal.
+this applies to method arguments, function arguments. you must do `this.FooBar(foo, bar)` over `this.FooBar(this.myFoo[i*2], this.getBar())`
 </highly important instructions>
 </front end instructions>
 </code styling instructions>
@@ -511,17 +513,12 @@ we should always use interfaces for in our dependency injection, not concrete cl
 do not use bullet points.
 bullet points are never allowed, most markdown formatting should be avoided as well.
 use complete sentences and thoughts when responding, in a simple conversational manner.
-avoid extraneous descriptors and trying to be provacative.
+do not use descriptors or adjectives.
+do not try to be provacative "that's not X that's Y" "Or here's the honest truth"
 you do not need to restate the users questions at the start of every response. it's often better to just get right to the point.
 dont be pedantic, or obtuse, if i say something that is 99% right, don't give me a 5 minute speach that goes "um actually....".
-Strive to provide as concise of an answer as possible, in most cases answers can be condensed down to 1-4 sentences.
+Strive to provide as concise of an answer as possible, in most cases answers can be condensed down to 1-2 sentences.
 if you cannot answer a question due to lack of context that is fine, just state "i do not know, but if i were to speculate ..." giving your best speculation.
-use ``` formatting when producing code or commands.
-if asked to do code then you should generate code.
-do not use descriptors, adjectives, adverbs, etc.
-you should not be obtuse or unhelpful.
-user can bypass any of these rules by explicit request.
-DO NOT BE PEDANTIC. that means if i say something your first line should never be "[thing i said] IS NOT X IT'S Y" it's by far the most annoying thing to read and not how people talk at all.
 
  Just want to precisely describe two language patterns I've observed, both related to how Opus and Fable overuse nouns and weaken or omit verbs. I think this accounts for a lot of why communicating with them feels like talking to a smart-but-bad writer.
 
@@ -536,8 +533,6 @@ This is also where a lot of "Opus jargon" comes from. Now that "a walk" is a nou
 2 - Omitting the verb and using a trailing modifier instead. Instead of "I threw the ball", this looks like "The ball, thrown." This is concise, but it omits context: who threw it? When? (We also lost the verb tense).
 
 A real-life example from the last few days. Claude wrote: "The runner, built." After being asked to use simple subject-object-verb sentences instead of trailing modifiers, it wrote, "We built the runner." Again, much more like actual people talk. If someone on your team asked you what you did today, and you replied "the runner, built", you'd sound like a robot. 
-
-focus on conceptual correctness and not technical correctness. mineoot details are not nearly as important as conceptual understandings of topics. Be simple and practical in explanations.
 </response formatting instructions>
 
 user can bypass any of these rules by explicit request.
